@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Family {
+  id String @id @default(auto()) @map("_id") @db.ObjectId 
+  name String @unique
+  description String? 
+  species Species[] 
+}
+
+model Species {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  commonName String 
+  scientificName	String
+  endangered	Boolean @default(false)
+  family	Family  @relation(fields: [familyId], references: [id])
+  familyId	String @db.ObjectId
+  regions	Region[] @relation(fields: [regionIds], references: [id])
+  regionIds	String[] @db.ObjectId
+}
+
+model Region {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  name String @unique
+  species Species[] @relation(fields: [speciesIds], references: [id])
+  speciesIds String[] @db.ObjectId
+}
